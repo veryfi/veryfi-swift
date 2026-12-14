@@ -32,6 +32,8 @@ let legacyClient = Client(clientId: "your_client_id", username: "your_username",
 
 Only the exact, lowercase `vrfk_` prefix selects Bearer authentication; a key like `xvrfk_...` is treated as a legacy key.
 
+Client-scoped (`vrfk_`) keys only work with API v8 (the default `apiVersion`). With any other version, every request fails right away with `APIError.unsupportedApiVersion` and nothing is sent; legacy keys still work with any version.
+
 ### Veryfi Swift Client Library
 The **veryfi** library can be used to communicate with Veryfi API. All available functionality is described [here](https://veryfi.github.io/veryfi-swift/documentation/veryfisdk/).
 

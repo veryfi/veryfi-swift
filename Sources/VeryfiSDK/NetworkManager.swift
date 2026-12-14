@@ -7,6 +7,20 @@ public enum APIError: Error {
     case internalError
     case serverError
     case parsingError
+    /// The client's configuration can't be used with the requested API version,
+    /// e.g. a client-scoped (`vrfk_`) key with an API version other than v8.
+    case unsupportedApiVersion(String)
+}
+
+extension APIError: LocalizedError {
+    public var errorDescription: String? {
+        switch self {
+        case .internalError: return "Internal error building the request"
+        case .serverError: return "Server error"
+        case .parsingError: return "Error parsing the response"
+        case .unsupportedApiVersion(let message): return message
+        }
+    }
 }
 
 enum Method: String {
@@ -60,7 +74,22 @@ public class NetworkManager {
         return headers
     }
     
+    /// Client-scoped (`vrfk_`) keys are only accepted by API v8; any other version is rejected
+    /// before a request is sent. Legacy keys work with any version.
+    func configurationError() -> APIError? {
+        if self.credentials.apiKey.hasPrefix(Constants.bearerKeyPrefix)
+            && self.apiVersion != Constants.bearerKeyApiVersion {
+            return .unsupportedApiVersion(
+                "Client-scoped (vrfk_) API keys only work with API \(Constants.bearerKeyApiVersion); this client uses \(self.apiVersion)")
+        }
+        return nil
+    }
+
     func request(method: Method, route: Endpoint, queryItems: [URLQueryItem]? = nil, uploadData: Data? = nil, body: Data? = nil, queryItem: String? = "", completion: @escaping (Result<Data, APIError>) -> Void) {
+        if let error = self.configurationError() {
+            completion(.failure(error))
+            return
+        }
         let headers = self.getHeaders()
         var apiUrl = "\(self.getUrl())\(route.rawValue)"
         if let queryItem = queryItem, queryItem != "" {
