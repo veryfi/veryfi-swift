@@ -44,13 +44,18 @@ public class NetworkManager {
         return self.baseUrl + self.apiVersion
     }
     
-    private func getHeaders() -> [String:String] {
+    func getHeaders() -> [String:String] {
+        // Client-scoped keys (vrfk_ prefix) authenticate as a Bearer token and need no username;
+        // all other keys use the legacy `apikey <username>:<key>` format.
+        let authorization = self.credentials.apiKey.hasPrefix(Constants.bearerKeyPrefix)
+            ? "Bearer \(self.credentials.apiKey)"
+            : "apikey \(self.credentials.username):\(self.credentials.apiKey)"
         let headers = [
             "User-Agent": "Veryfi-Swift/\(Constants.packageVersion)",
             "Accept": "application/json",
             "Content-Type": "application/json",
             "Client-Id": self.credentials.clientId,
-            "Authorization": "apikey \(self.credentials.username):\(self.credentials.apiKey)"
+            "Authorization": authorization
         ]
         return headers
     }

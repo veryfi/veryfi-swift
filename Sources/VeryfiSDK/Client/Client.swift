@@ -21,4 +21,14 @@ public class Client: NetworkManager {
         let credentials = VeryfiCredentials(clientId: clientId, username: username, apiKey: apiKey)
         super.init(credentials: credentials, apiVersion: apiVersion)
     }
+
+    /// Init Client with a client-scoped (`vrfk_`) API key, which authenticates as a Bearer token
+    /// and needs no username.
+    /// - Parameters:
+    ///   - clientId: Your client id from veryfi-hub.
+    ///   - apiKey: Your client-scoped api key (starts with `vrfk_`).
+    ///   - apiVersion: Api version to use, by default "v8".
+    public convenience init(clientId: String, apiKey: String, apiVersion: String = "v8") {
+        self.init(clientId: clientId, username: "", apiKey: apiKey, apiVersion: apiVersion)
+    }
 }

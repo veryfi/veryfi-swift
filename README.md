@@ -14,6 +14,24 @@ Install from Swift Package Manager, using this repository as the url.
 ### Obtaining Client ID and user keys
 If you don't have an account with Veryfi, please go ahead and register here: [https://hub.veryfi.com/signup/api/](https://hub.veryfi.com/signup/api/).
 
+### Client-scoped keys (recommended)
+Veryfi supports two kinds of API keys. The client picks the `Authorization` header from the key itself:
+
+- **Client-scoped keys (recommended)** start with `vrfk_`. They are sent as `Authorization: Bearer <api_key>` and need no username.
+- **Legacy user keys** are any other key. They are sent as `Authorization: apikey <username>:<api_key>` and need your username.
+
+Either way, `clientId` is still sent as the `Client-Id` header.
+
+```swift
+// Client-scoped key (recommended): no username
+let client = Client(clientId: "your_client_id", apiKey: "vrfk_your_client_scoped_key")
+
+// Legacy key: username required
+let legacyClient = Client(clientId: "your_client_id", username: "your_username", apiKey: "your_api_key")
+```
+
+Only the exact, lowercase `vrfk_` prefix selects Bearer authentication; a key like `xvrfk_...` is treated as a legacy key.
+
 ### Veryfi Swift Client Library
 The **veryfi** library can be used to communicate with Veryfi API. All available functionality is described [here](https://veryfi.github.io/veryfi-swift/documentation/veryfisdk/).
 
